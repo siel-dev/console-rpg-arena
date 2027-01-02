@@ -1,19 +1,35 @@
-SAVE_FILE = "save.pkl"
 import pickle
 import copy
+import os
 from models import Item, Hero, Monster, Character
 import random
-player = Hero("Твоє_імя")
+SAVE_FILE = "save.pkl"
 
 shop_items = [Item("Зілля лікування", 20, "heal", 30),
     Item("Сталевий меч", 50, "weapon", 10),
     Item("Бойова сокира", 85, "weapon", 16)]
 
+def save_game(hero):
+    with open(SAVE_FILE, "wb") as file:
+        pickle.dump(hero, file)
+    print("Гру успішно збережено!")
+
+def load_game():
+    try:
+        with open(SAVE_FILE, "rb") as file:
+            hero = pickle.load(file)
+            print(f"Збереження завантажено! Вітаємо з поверненням, {hero.name}!")
+            return hero
+    except FileNotFoundError:
+        name = input("Введи ім'я нового героя: ").strip() or "Артур"
+        return Hero(name)
+
+
 def spawn_monster():
     monsters = [("Гоблін", 40, 8, 15, Item( "Мале зілля", 20, "heal", 30)), ("Скелет", 55, 11, 25), ("Орк", 80, 14, 40, Item("Зуб", 15, "trophy", 0))]
     mon = random.choice(monsters)
-
     return Monster(*mon)
+
 def open_shop(hero, shop_items):
     while True:
         print(f"Твоє золото: {hero.gold}")
@@ -78,6 +94,7 @@ def open_shop(hero, shop_items):
             print(f"Продано: {sold_item.name} за {sell_price} золота. Усього золота: {hero.gold}")
         else:
             print("Неправильна дія")
+    save_game(hero)
 
 
 def open_inventory(hero):
@@ -109,6 +126,7 @@ def open_inventory(hero):
     else:
         print("Введи число...")
         return
+
 
 def arena_fight(hero):
     monster = spawn_monster()
@@ -145,8 +163,12 @@ def arena_fight(hero):
         if monster.loot:
             hero.inventory.append(copy.copy(monster.loot))
             print(f"Вам випав: {monster.loot.name}")
+        save_game(hero)
+
     else:
         print(f"Герой: {hero.name} - помер бючись")
+        if os.path.exists(SAVE_FILE):
+            os.remove(SAVE_FILE)
 
 def stats(hero):
     print("Стата по герою")
@@ -154,13 +176,16 @@ def stats(hero):
     print(f"Ім'я: {hero.name}, Здоров'я: {hero.hp}/{hero.max_hp}")
     print(f"Урон: {hero.get_total_damage()}, Золото: {hero.gold}, Зброя: {weapon_name}")
 
+player = load_game()
 while player.is_alive():
     print("Обери дію")
     print("1. Арена")
     print("2. Крамниця")
     print("3. Рюкзак")
     print("4. Статистика героя:")
+    print("5. Зберегти гру")
     print("0. Вихід")
+
     cmd = input("Дія: ").strip()
     if cmd == "1":
         arena_fight(player)
@@ -170,7 +195,10 @@ while player.is_alive():
         open_inventory(player)
     elif cmd == "4":
         stats(player)
+    elif cmd == "5":
+        save_game(player)
     elif cmd == "0":
+        save_game(player)
         break
     else:
         print("Невірна команда!")
