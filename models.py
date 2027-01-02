@@ -1,7 +1,7 @@
 import random
 ITEM_TYPES = {
     "weapon": "Зброя",
-    "potion": "Зілля",
+    "heal": "Зілля",
     "armor": "Броня"}
 
 class Item:
@@ -14,7 +14,7 @@ class Item:
     def __str__ (self):
         return f"[{ITEM_TYPES.get(self.item_type,self.item_type)}] {self.name} — сила: {self.value}, ціна: {self.price}"
 
-class Character:    #Заг клас для тих уйобків
+class Character:
     def is_alive(self):
         return self.hp > 0
 
@@ -50,6 +50,8 @@ class Hero(Character):
         return self.damage
 
     def heal(self, amount):
+        if not self.is_alive():
+            return
         self.hp += amount
         if self.hp > self.max_hp:
             self.hp = self.max_hp
@@ -61,5 +63,4 @@ class Monster(Character):
         self.damage = damage
         self.gold_reward = gold_reward
         self.loot = loot
-
 

@@ -1,5 +1,6 @@
 venv/
 .venv/
 .idea/
+save.pkl
 __pycache__/
 *.pyc
